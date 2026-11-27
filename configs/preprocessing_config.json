@@ -1,0 +1,81 @@
+{
+    "description": "HAM10000 metadata preprocessing, fitted on the official train split only",
+    "split_source": "data-pipeline branch, SPLIT_PROTOCOL.md (lesion-grouped, seed 42)",
+    "class_order": [
+        "akiec",
+        "bcc",
+        "bkl",
+        "df",
+        "mel",
+        "nv",
+        "vasc"
+    ],
+    "class_names": {
+        "nv": "Melanocytic nevus",
+        "mel": "Melanoma",
+        "bkl": "Benign keratosis",
+        "bcc": "Basal cell carcinoma",
+        "akiec": "Actinic keratosis",
+        "vasc": "Vascular lesion",
+        "df": "Dermatofibroma"
+    },
+    "class_weights": {
+        "akiec": 4.3885,
+        "bcc": 2.7871,
+        "bkl": 1.3062,
+        "df": 12.3527,
+        "mel": 1.2861,
+        "nv": 0.2131,
+        "vasc": 10.3152
+    },
+    "age": {
+        "zero_means_missing": true,
+        "train_median": 50.0,
+        "train_mean": 52.12164477441462,
+        "train_std": 16.654215553705633
+    },
+    "sex_categories": [
+        "female",
+        "male",
+        "unknown"
+    ],
+    "localization_categories": [
+        "abdomen",
+        "acral",
+        "back",
+        "chest",
+        "ear",
+        "face",
+        "foot",
+        "genital",
+        "hand",
+        "lower extremity",
+        "neck",
+        "scalp",
+        "trunk",
+        "unknown",
+        "upper extremity"
+    ],
+    "meta_cols": [
+        "age_scaled",
+        "age_missing",
+        "sex_female",
+        "sex_male",
+        "sex_unknown",
+        "loc_abdomen",
+        "loc_acral",
+        "loc_back",
+        "loc_chest",
+        "loc_ear",
+        "loc_face",
+        "loc_foot",
+        "loc_genital",
+        "loc_hand",
+        "loc_lower extremity",
+        "loc_neck",
+        "loc_scalp",
+        "loc_trunk",
+        "loc_unknown",
+        "loc_upper extremity"
+    ]
+}
