@@ -1,0 +1,12 @@
+group,image_id,true,pred,confidence
+correct,ISIC_0028659,akiec,akiec,0.99995184
+correct,ISIC_0031698,bcc,bcc,0.99999475
+correct,ISIC_0024383,bkl,bkl,0.99999917
+correct,ISIC_0027488,df,df,0.99997413
+correct,ISIC_0028642,mel,mel,0.9999285
+correct,ISIC_0024405,nv,nv,1.0
+correct,ISIC_0029439,vasc,vasc,0.9999995
+mel_as_nv,ISIC_0029397,mel,nv,0.99993527
+mel_as_nv,ISIC_0028565,mel,nv,0.99981385
+mel_as_nv,ISIC_0028173,mel,nv,0.9997011
+mel_as_nv,ISIC_0032552,mel,nv,0.99938464
