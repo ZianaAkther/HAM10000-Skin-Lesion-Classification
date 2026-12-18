@@ -39,11 +39,11 @@ def select_cases(predictions, class_order, n_errors):
     """Fixed rule: the most confident CORRECT image of each class, and the most
     confident melanomas that were predicted as nevus (the most dangerous mistake)."""
     correct = predictions[predictions["true"] == predictions["pred"]]
-    best_correct = (correct.sort_values("confidence", ascending=False)
+    best_correct = (correct.sort_values(["confidence", "image_id"], ascending=[False, True])
                     .groupby("true").head(1)
                     .set_index("true").loc[class_order].reset_index())
     mel_as_nv = predictions[(predictions["true"] == "mel") & (predictions["pred"] == "nv")]
-    worst_errors = mel_as_nv.sort_values("confidence", ascending=False).head(n_errors)
+    worst_errors = mel_as_nv.sort_values(["confidence", "image_id"], ascending=[False, True]).head(n_errors)
     return best_correct, worst_errors
 
 
