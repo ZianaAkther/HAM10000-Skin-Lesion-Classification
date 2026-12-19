@@ -36,8 +36,8 @@ def encode_metadata(metadata, config=None):
         config = load_config()
     age_cfg = config["age"]
 
-    # 1. Age: treat 0 as missing, flag missing ages, fill with the TRAIN median
-    age = pd.to_numeric(metadata["age"], errors="coerce")
+    # 1. Age: flag infinite and missing ages, then fill with the TRAIN median
+    age = pd.to_numeric(metadata["age"], errors="coerce").replace([np.inf, -np.inf], np.nan)
     if age_cfg["zero_means_missing"]:
         age = age.replace(0, np.nan)
     age_missing = age.isna().astype(int)
