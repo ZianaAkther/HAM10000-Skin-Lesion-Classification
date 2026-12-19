@@ -36,7 +36,16 @@ def test_output_has_20_numeric_columns_in_saved_order():
 
 
 def test_no_nan_or_infinity_in_output():
-    feats = encode_metadata(make_patients([0, None, 85, "abc"], ["male", None, "x", "female"], [None, "back", "y", "foot"]))
+    metadata = make_patients(
+        [0, None, 85, "abc", float("inf"), float("-inf")],
+        ["male", None, "x", "female", "male", "male"],
+        [None, "back", "y", "foot", "back", "back"],
+    )
+    feats = encode_metadata(metadata)
+    assert feats["age_missing"].tolist() == [1, 1, 0, 1, 1, 1]
+    age_cfg = CONFIG["age"]
+    median_scaled = (age_cfg["train_median"] - age_cfg["train_mean"]) / age_cfg["train_std"]
+    np.testing.assert_allclose(feats["age_scaled"].iloc[-2:], median_scaled)
     assert np.isfinite(feats.to_numpy()).all()
 
 
