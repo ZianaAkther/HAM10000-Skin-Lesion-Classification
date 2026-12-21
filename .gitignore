@@ -225,3 +225,6 @@ __marimo__/
 # Local dataset files
 data/raw/
 data/processed/
+
+# Trained model artifacts
+artifacts/
