@@ -1,0 +1,7 @@
+{
+  "same_images_in_same_order": true,
+  "identical_predicted_classes": true,
+  "max_probability_difference": 0.0,
+  "macro_f1": 0.7187537358776825,
+  "balanced_accuracy": 0.7044964533164219
+}
