@@ -1,0 +1,71 @@
+Tested code commit: 270d80cccb62a26d72d1e6bd2c4e3d17e0400f6b
+Date (UTC): 2026-12-23T10:30:16Z
+Python 3.13.3, torch 2.15.0+cpu
+MODEL2_CHECKPOINT = model2_resnet18_best.pt (SHA-256 77c6073a6986f672337267594adf18c40101b38ef2702b5123315c34fd3a19c1)
+
+=== tests.test_data
+PASS test_find_images_reads_both_folders_and_only_jpg_files
+PASS test_valid_split_loads_with_paths_and_labels
+PASS test_wrong_fingerprint_is_rejected
+PASS test_lesion_in_two_splits_is_rejected
+PASS test_missing_image_file_is_rejected
+All 5 tests passed.
+exit code: 0
+=== tests.test_datasets
+PASS test_image_only_item_has_correct_shape_type_and_label
+PASS test_validation_items_are_identical_every_time
+PASS test_metadata_item_has_20_features
+PASS test_dataloader_makes_batches
+All 4 tests passed.
+exit code: 0
+=== tests.test_engine
+PASS test_perfect_predictions_give_perfect_metrics
+PASS test_always_predicting_one_class_gets_low_macro_f1
+PASS test_training_lowers_the_loss
+PASS test_evaluate_does_not_change_the_model
+PASS test_batches_with_metadata_work
+All 5 tests passed.
+exit code: 0
+=== tests.test_resnet18
+PASS test_output_has_one_score_per_class
+PASS test_last_layer_is_new_and_sized_for_7_classes
+All 2 tests passed.
+exit code: 0
+=== tests.test_metadata
+PASS test_zero_and_missing_ages_are_flagged_and_filled_with_train_median
+PASS test_unseen_or_empty_categories_become_unknown
+PASS test_output_has_20_numeric_columns_in_saved_order
+PASS test_no_nan_or_infinity_in_output
+PASS test_uses_saved_train_values_not_statistics_of_the_input
+PASS test_dx_and_dx_type_are_ignored
+All 6 tests passed.
+exit code: 0
+=== tests.test_gradcam
+PASS test_resnet_heatmap_has_image_size_and_range_0_to_1
+PASS test_default_class_is_the_predicted_class
+PASS test_chosen_class_is_explained
+PASS test_heatmap_highlights_the_region_that_drives_the_score
+PASS test_works_with_image_and_metadata_inputs
+PASS test_batch_of_two_images_is_refused
+PASS test_remove_detaches_the_hook
+PASS test_model_still_works_under_no_grad_while_attached
+PASS test_overlay_keeps_image_size_and_uint8
+All 9 tests passed.
+exit code: 0
+=== tests.test_model2_results
+PASS test_val_outputs_are_consistent
+PASS test_test_outputs_are_consistent
+PASS test_both_splits_come_from_the_same_checkpoint_and_class_order
+All 3 tests passed.
+exit code: 0
+=== tests.test_model2_checkpoint
+PASS test_checkpoint_save_load_roundtrip
+PASS test_real_trained_checkpoint
+2 passed, 0 failed, 0 skipped.
+exit code: 0
+
+=== tests.test_model2_checkpoint WITHOUT MODEL2_CHECKPOINT (the real-checkpoint test must show SKIP)
+PASS test_checkpoint_save_load_roundtrip
+SKIP test_real_trained_checkpoint (set MODEL2_CHECKPOINT to the .pt file to run it)
+1 passed, 0 failed, 1 skipped.
+exit code: 0
