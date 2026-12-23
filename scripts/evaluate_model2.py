@@ -42,6 +42,8 @@ def parse_args():
     parser.add_argument("--batch-size", type=int, default=64)
     parser.add_argument("--num-workers", type=int, default=2)
     return parser.parse_args()
+
+
 def sha256_of(path):
     """SHA-256 fingerprint of a file, read in 1 MB pieces."""
     digest = hashlib.sha256()
@@ -60,6 +62,7 @@ def code_commit():
         return result.stdout.strip()
     except (OSError, subprocess.CalledProcessError):
         return None
+
 
 def main():
     args = parse_args()
@@ -94,7 +97,16 @@ def main():
     matrix = confusion_matrix(result["y_true"], result["y_pred"], labels=labels)
 
     metrics = {
-                "confusion_matrix": matrix.tolist(),
+        "split": args.split,
+        "n_images": len(df),
+        "checkpoint_epoch": checkpoint["epoch"],
+        "loss": float(result["loss"]),
+        "accuracy": float(result["accuracy"]),
+        "macro_f1": float(result["macro_f1"]),
+        "balanced_accuracy": float(result["balanced_accuracy"]),
+        "per_class": {c: report[c] for c in class_order},
+        "class_order": class_order,
+        "confusion_matrix": matrix.tolist(),
         # Where these numbers came from: exact checkpoint, code, data split, settings and software
         "provenance": {
             "checkpoint_file": os.path.basename(args.checkpoint),
@@ -110,7 +122,6 @@ def main():
                          "pandas": pd.__version__, "scikit-learn": sklearn.__version__},
         },
     }
-    
     with open(os.path.join(args.output_dir, f"model2_{args.split}_metrics.json"), "w") as f:
         json.dump(metrics, f, indent=2)
 
