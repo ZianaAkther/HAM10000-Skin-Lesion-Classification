@@ -8,7 +8,10 @@ it runs only when the MODEL2_CHECKPOINT environment variable points to model2_re
 import hashlib
 import json
 import os
+import sys
 import tempfile
+import traceback
+import unittest
 
 import torch
 
@@ -58,8 +61,8 @@ def test_checkpoint_save_load_roundtrip():
 def test_real_trained_checkpoint():
     path = os.environ.get("MODEL2_CHECKPOINT")
     if not path:
-        print("SKIP test_real_trained_checkpoint (set MODEL2_CHECKPOINT to the .pt file to run it)")
-        return
+        # unittest.SkipTest is reported as SKIP by pytest, unittest and the runner below
+        raise unittest.SkipTest("set MODEL2_CHECKPOINT to the .pt file to run it")
     assert sha256_of(path) == EXPECTED_SHA256
 
     checkpoint = torch.load(path, map_location="cpu", weights_only=True)
@@ -77,7 +80,16 @@ def test_real_trained_checkpoint():
 
 if __name__ == "__main__":
     tests = [obj for name, obj in list(globals().items()) if name.startswith("test_")]
+    counts = {"PASS": 0, "FAIL": 0, "SKIP": 0}
     for test in tests:
-        test()
-        print("PASS", test.__name__)
-    print(f"All {len(tests)} tests passed.")
+        try:
+            test()
+            status, detail = "PASS", ""
+        except unittest.SkipTest as reason:
+            status, detail = "SKIP", f" ({reason})"
+        except Exception:
+            status, detail = "FAIL", "\n" + traceback.format_exc()
+        counts[status] += 1
+        print(status, test.__name__ + detail)
+    print(f"{counts['PASS']} passed, {counts['FAIL']} failed, {counts['SKIP']} skipped.")
+    sys.exit(1 if counts["FAIL"] else 0)
