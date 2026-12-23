@@ -45,7 +45,11 @@ def test_training_and_validation_roundtrip(frame, tmp_path, monkeypatch):
     model = MultimodalResNet18(pretrained=False)
     before = model.classifier.weight.detach().clone()
     monkeypatch.setattr(train_model3, "MultimodalResNet18", lambda **kwargs: model)
-    common = ["--data-dir", ".", "--split-dir", ".", "--device", "cpu", "--num-workers", "0"]
+    split_dir = tmp_path / "splits"
+    split_dir.mkdir()
+    split_csv = split_dir / "val.csv"
+    split_csv.write_text("official validation split fixture\n", encoding="utf-8")
+    common = ["--data-dir", ".", "--split-dir", str(split_dir), "--device", "cpu", "--num-workers", "0"]
     run, evaluation = tmp_path / "run", tmp_path / "validation"
     monkeypatch.setattr(sys, "argv", ["train", *common, "--epochs", "1", "--batch-size", "2", "--output-dir", str(run)])
     train_model3.main()
@@ -64,6 +68,18 @@ def test_training_and_validation_roundtrip(frame, tmp_path, monkeypatch):
     evaluate_model3.main()
     metrics = json.loads((evaluation / "model3_val_metrics.json").read_text())
     assert metrics["macro_f1"] == checkpoint["val_macro_f1"]
+    provenance = metrics["provenance"]
+    assert provenance["source_commit"] == evaluate_model3.source_commit()
+    assert provenance["checkpoint_sha256"] == evaluate_model3.sha256_of(path)
+    assert provenance["split_csv_sha256"] == evaluate_model3.sha256_of(split_csv)
+    assert metrics["split"] == provenance["evaluation"]["split"] == "val"
+    assert metrics["n_images"] == provenance["evaluation"]["n_images"] == len(frame)
+    assert metrics["checkpoint_epoch"] == checkpoint["epoch"]
+    assert provenance["training"]["environment"] == checkpoint["environment"]
+    assert provenance["training"]["args"]["batch_size"] == 2
+    assert provenance["evaluation"]["batch_size"] == 2
+    assert provenance["evaluation"]["num_workers"] == 0
+    assert provenance["environment"]["torch"]
     predictions = pd.read_csv(evaluation / "model3_val_predictions.csv")
     assert predictions["image_id"].tolist() == frame.image_id.tolist()
     assert np.allclose(predictions.filter(like="prob_").sum(axis=1), 1)

@@ -1,12 +1,21 @@
 """Reload the best Model 3 checkpoint and evaluate one official split."""
 
 import argparse
+import hashlib
 import json
 import math
+import os
+import platform
+import subprocess
+from datetime import datetime, timezone
 from pathlib import Path
 
+import numpy as np
 import pandas as pd
+import sklearn
 import torch
+import torchvision
+from PIL import __version__ as pillow_version
 from sklearn.metrics import classification_report, confusion_matrix
 from torch.utils.data import DataLoader
 
@@ -15,6 +24,36 @@ from data_pipeline.metadata import DEFAULT_CONFIG_PATH
 from models.multimodal_resnet18 import MultimodalResNet18
 from scripts.train_model3 import ARCHITECTURE, CONFIG_SHA256, get_device, make_dataset, read_config, weighted_loss
 from training.engine import evaluate
+
+
+def sha256_of(path):
+    """Return the SHA-256 fingerprint of a file."""
+    digest = hashlib.sha256()
+    with open(path, "rb") as stream:
+        for block in iter(lambda: stream.read(1 << 20), b""):
+            digest.update(block)
+    return digest.hexdigest()
+
+
+def source_commit():
+    """Return the source checkout's commit, or None when Git is unavailable."""
+    repo_root = Path(__file__).resolve().parents[1]
+    try:
+        return subprocess.run(["git", "rev-parse", "HEAD"], cwd=repo_root,
+                              capture_output=True, text=True, check=True).stdout.strip()
+    except (OSError, subprocess.CalledProcessError):
+        return None
+
+
+def source_tree_dirty():
+    """Report whether tracked or untracked source changes exist at evaluation time."""
+    repo_root = Path(__file__).resolve().parents[1]
+    try:
+        result = subprocess.run(["git", "status", "--porcelain"], cwd=repo_root,
+                                capture_output=True, text=True, check=True)
+        return bool(result.stdout.strip())
+    except (OSError, subprocess.CalledProcessError):
+        return None
 
 
 def load_checkpoint(path, config, device):
@@ -44,8 +83,9 @@ def main():
     model, checkpoint = load_checkpoint(args.checkpoint, config, device)
     classes = config["class_order"]
     frame = load_official_splits(args.split_dir, find_images(args.data_dir), classes)[args.split]
+    batch_size = args.batch_size if args.batch_size is not None else checkpoint["args"]["batch_size"]
     loader = DataLoader(make_dataset(frame, config, False), shuffle=False, num_workers=args.num_workers,
-                        batch_size=args.batch_size if args.batch_size is not None else checkpoint["args"]["batch_size"])
+                        batch_size=batch_size)
     output = Path(args.output_dir)
     output.mkdir(parents=True, exist_ok=False)
     result = evaluate(model, loader, weighted_loss(config, device), device)
@@ -58,6 +98,43 @@ def main():
     metrics.update(split=args.split, n_images=len(frame), checkpoint_epoch=checkpoint["epoch"],
                    class_order=classes, per_class={c: report[c] for c in classes},
                    confusion_matrix=confusion_matrix(result["y_true"], result["y_pred"], labels=labels).tolist())
+    split_path = Path(args.split_dir) / f"{args.split}.csv"
+    metrics["provenance"] = {
+        "source_commit": source_commit(),
+        "source_tree_dirty": source_tree_dirty(),
+        "checkpoint_file": os.path.basename(args.checkpoint),
+        "checkpoint_sha256": sha256_of(args.checkpoint),
+        "split_csv": split_path.name,
+        "split_csv_sha256": sha256_of(split_path),
+        "evaluated_at_utc": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        "training": {
+            "architecture": checkpoint["architecture"],
+            "args": checkpoint["args"],
+            "seed": checkpoint["seed"],
+            "config_sha256": checkpoint["config_sha256"],
+            "environment": checkpoint["environment"],
+        },
+        "evaluation": {
+            "split": args.split,
+            "n_images": len(frame),
+            "batch_size": batch_size,
+            "num_workers": args.num_workers,
+            "augmentation": False,
+            "loss": "class-weighted cross-entropy",
+            "device": str(device),
+        },
+        "environment": {
+            "python": platform.python_version(),
+            "torch": torch.__version__,
+            "torchvision": torchvision.__version__,
+            "numpy": np.__version__,
+            "pandas": pd.__version__,
+            "scikit-learn": sklearn.__version__,
+            "Pillow": pillow_version,
+            "cuda": torch.version.cuda,
+            "gpu": torch.cuda.get_device_name(device) if device.type == "cuda" else None,
+        },
+    }
     prefix = f"model3_{args.split}"
     (output / f"{prefix}_metrics.json").write_text(json.dumps(metrics, indent=2), encoding="utf-8")
     preds = pd.DataFrame({"image_id": frame["image_id"].to_numpy(), "true": [classes[i] for i in result["y_true"]],
