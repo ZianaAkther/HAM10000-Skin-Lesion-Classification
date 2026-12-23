@@ -1,0 +1,55 @@
+{
+  "model": "Model 2: ResNet18, image only",
+  "checkpoint": {
+    "file": "model2_resnet18_best.pt",
+    "sha256": "77c6073a6986f672337267594adf18c40101b38ef2702b5123315c34fd3a19c1",
+    "size_bytes": 44801867,
+    "kaggle_dataset": "rezuanachowdhury/model2-resnet18-checkpoint",
+    "kaggle_url": "https://www.kaggle.com/datasets/rezuanachowdhury/model2-resnet18-checkpoint",
+    "epoch": 20,
+    "val_macro_f1": 0.7187537358776825,
+    "class_order": ["akiec", "bcc", "bkl", "df", "mel", "nv", "vasc"],
+    "training_settings": {"epochs": 20, "batch_size": 32, "lr": 0.0001, "patience": 5,
+                          "num_workers": 4, "seed": 42, "pretrained": true}
+  },
+  "training": {
+    "code_commit": "4a1fc29ed857a1996aec020c93dc7d6d030239da",
+    "branch_at_run_time": "model2-resnet18 (latest commit at run time; also in model2-resnet18-clean)",
+    "script": "scripts/train_model2.py",
+    "notebook": "model2_resnet18.ipynb",
+    "platform": "Kaggle, NVIDIA Tesla T4",
+    "started_utc": "2026-12-03T05:29:48+00:00",
+    "finished_utc": "2026-12-03T05:47:24+00:00",
+    "package_versions": "not recorded during this run"
+  },
+  "evaluation": {
+    "code_commit": "0d35014c0173038b2c99290946c79668d633275e",
+    "script": "scripts/evaluate_model2.py",
+    "platform": "Kaggle, NVIDIA Tesla T4",
+    "date": "2026-12-17 (results committed in e31ecc328f6c120154bb53572cc90e8476741c9c)",
+    "procedure": "validation check first (reproduced the checkpoint's val macro F1), then the test split exactly once",
+    "settings": {"batch_size": 64, "num_workers": 4, "augmentation": false,
+                 "loss": "class-weighted cross-entropy"},
+    "package_versions": "not recorded during this run",
+    "output_sha256": {
+      "model2_val_metrics.json": "fc138a99a8f6e2e8dab3774a6f2d8e4c7ea8f72d6891608018e28a2910fb7a88",
+      "model2_val_predictions.csv": "660cc8ed1c347def5a70d3cd2e6a95d1fee3d63d2dfa67c9afa7c07aca40a6f7",
+      "model2_test_metrics.json": "3c77a8abf24963caa59eb3f4d3ec2c9434656fff7db94762cfde01458b1d2d35",
+      "model2_test_predictions.csv": "44fa6a45fd3efd777fe969cf5fa0e2ce293611cdd699372798d7b0b3cb547cd1"
+    }
+  },
+  "verification": {
+    "date_utc": "2026-12-23T07:17:08+00:00",
+    "code_commit": "cf925e810b25fd17a729d3307af3d539cfdb8471",
+    "what": "validation split re-evaluated with the checkpoint from the Kaggle dataset (test split not re-run)",
+    "checkpoint_sha256": "77c6073a6986f672337267594adf18c40101b38ef2702b5123315c34fd3a19c1",
+    "result": {
+      "same_images_in_same_order": true,
+      "identical_predicted_classes": true,
+      "max_probability_difference": 0.0,
+      "val_predictions_csv_sha256": "660cc8ed1c347def5a70d3cd2e6a95d1fee3d63d2dfa67c9afa7c07aca40a6f7",
+      "byte_identical_to_committed_val_predictions": true
+    },
+    "files": ["verification/model2_val_metrics.json", "verification/comparison.json"]
+  }
+}
