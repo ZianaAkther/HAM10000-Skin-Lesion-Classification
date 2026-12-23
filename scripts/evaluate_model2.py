@@ -9,11 +9,18 @@ Run --split test ONCE, only after every training decision is final.
 """
 
 import argparse
+import hashlib
 import json
 import os
+import platform
+import subprocess
+from datetime import datetime, timezone
 
+import numpy as np
 import pandas as pd
+import sklearn
 import torch
+import torchvision
 from sklearn.metrics import classification_report, confusion_matrix
 from torch import nn
 from torch.utils.data import DataLoader
@@ -35,7 +42,24 @@ def parse_args():
     parser.add_argument("--batch-size", type=int, default=64)
     parser.add_argument("--num-workers", type=int, default=2)
     return parser.parse_args()
+def sha256_of(path):
+    """SHA-256 fingerprint of a file, read in 1 MB pieces."""
+    digest = hashlib.sha256()
+    with open(path, "rb") as f:
+        for block in iter(lambda: f.read(1 << 20), b""):
+            digest.update(block)
+    return digest.hexdigest()
 
+
+def code_commit():
+    """The git commit of the code being run, or None if git is not available."""
+    repo_root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    try:
+        result = subprocess.run(["git", "rev-parse", "HEAD"], cwd=repo_root,
+                                capture_output=True, text=True, check=True)
+        return result.stdout.strip()
+    except (OSError, subprocess.CalledProcessError):
+        return None
 
 def main():
     args = parse_args()
@@ -70,17 +94,23 @@ def main():
     matrix = confusion_matrix(result["y_true"], result["y_pred"], labels=labels)
 
     metrics = {
-        "split": args.split,
-        "n_images": len(df),
-        "checkpoint_epoch": checkpoint["epoch"],
-        "loss": float(result["loss"]),
-        "accuracy": float(result["accuracy"]),
-        "macro_f1": float(result["macro_f1"]),
-        "balanced_accuracy": float(result["balanced_accuracy"]),
-        "per_class": {c: report[c] for c in class_order},
-        "class_order": class_order,
-        "confusion_matrix": matrix.tolist(),
+                "confusion_matrix": matrix.tolist(),
+        # Where these numbers came from: exact checkpoint, code, data split, settings and software
+        "provenance": {
+            "checkpoint_file": os.path.basename(args.checkpoint),
+            "checkpoint_sha256": sha256_of(args.checkpoint),
+            "code_commit": code_commit(),
+            "split_csv_sha256": sha256_of(os.path.join(args.split_dir, f"{args.split}.csv")),
+            "evaluated_at_utc": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+            "settings": {"batch_size": args.batch_size, "num_workers": args.num_workers,
+                         "augmentation": False, "loss": "class-weighted cross-entropy"},
+            "device": torch.cuda.get_device_name(0) if device.type == "cuda" else "cpu",
+            "versions": {"python": platform.python_version(), "torch": torch.__version__,
+                         "torchvision": torchvision.__version__, "numpy": np.__version__,
+                         "pandas": pd.__version__, "scikit-learn": sklearn.__version__},
+        },
     }
+    
     with open(os.path.join(args.output_dir, f"model2_{args.split}_metrics.json"), "w") as f:
         json.dump(metrics, f, indent=2)
 
