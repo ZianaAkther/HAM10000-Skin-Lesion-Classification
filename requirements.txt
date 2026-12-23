@@ -7,3 +7,5 @@ pandas==3.1.1
 scikit-learn==1.9.1
 pillow==13.0.0
 matplotlib==3.11.2
+# Only used on Kaggle to download the official split CSVs (Kaggle's pre-installed version).
+gdown==5.2.2
