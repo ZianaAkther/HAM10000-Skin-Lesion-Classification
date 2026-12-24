@@ -1,11 +1,21 @@
-# Exact package versions that the Model 2 code and tests were verified with (Python 3.13).
+# Exact package versions for the Streamlit app and the project code (Python 3.13).
+# Verified together: all model tests and the app tests pass with these versions.
 # Install with:  pip install -r requirements.txt
 torch==2.15.0
 torchvision==0.29.2
 numpy==2.5.5
 pandas==3.1.1
-scikit-learn==1.9.1
 pillow==13.0.0
 matplotlib==3.11.2
+scipy==1.18.1
+# Model 1 (HOG-SVM): the versions its saved pipeline and HOG features were created with.
+# scikit-learn 1.6.1 is also the version used in the Model 2 and Model 3 runs.
+scikit-learn==1.6.1
+scikit-image==0.25.2
+joblib==1.6.0
+# The web app
+streamlit==1.67.0
+# Running the test suite (python -m pytest tests)
+pytest==9.2.0
 # Only used on Kaggle to download the official split CSVs (Kaggle's pre-installed version).
 gdown==5.2.2

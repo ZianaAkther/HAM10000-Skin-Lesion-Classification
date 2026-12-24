@@ -1,0 +1,21 @@
+# Streamlit settings for app.py: warm beige theme from the approved UI design.
+
+[theme]
+base = "light"
+primaryColor = "#8A4B2E"
+backgroundColor = "#F5EEE3"
+secondaryBackgroundColor = "#FBF7F1"
+textColor = "#3B2F28"
+borderColor = "#E3D6C3"
+showWidgetBorder = true
+baseRadius = "medium"
+font = "sans-serif"
+headingFont = "serif"
+
+[server]
+# Uploads are single dermatoscopic photos; 20 MB is plenty.
+maxUploadSize = 20
+
+[browser]
+# Do not send usage statistics to Streamlit.
+gatherUsageStats = false
