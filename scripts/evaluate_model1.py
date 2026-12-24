@@ -53,7 +53,7 @@ def main():
     with args.model.open("rb") as stream:
         model_hash = hashlib.file_digest(stream, "sha256").hexdigest()
     if args.split == "test":
-        prior = args.output_dir / "val" / "model1_val_metrics.json"
+        prior = args.output_dir / "validation" / "model1_val_metrics.json"
         if not prior.is_file():
             raise ValueError("Run validation successfully in this output directory first.")
         validation = json.loads(prior.read_text(encoding="utf-8"))
@@ -69,7 +69,7 @@ def main():
     frame = load_split(csv, classes)
     if len(frame) != count:
         raise ValueError(f"Expected {count} images, got {len(frame)}")
-    output = args.output_dir / args.split
+    output = args.output_dir / ("validation" if args.split == "val" else "test")
     if output.exists():
         raise FileExistsError(f"Evaluation directory already exists: {output}")
     index = build_image_index([args.data_dir / f"HAM10000_images_part_{i}" for i in (1, 2)])
