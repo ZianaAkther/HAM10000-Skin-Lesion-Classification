@@ -82,3 +82,46 @@ No standalone Model 3 training `provenance.json` was recovered. The saved valida
 ### Grad-CAM
 
 The shared Grad-CAM helper can accept Model 3's image and metadata inputs when attached to `model.backbone.layer4`. It has not been run with the recovered Model 3 checkpoint, and no Model 3 Grad-CAM visualizations have been generated or saved.
+
+## Streamlit app
+
+Upload a dermatoscopic image, choose one of the three models, and see the predicted lesion type with
+its scores. Models 2 and 3 also show a Grad-CAM heatmap. The app only loads the saved models; it never
+trains them. It is an academic project and its predictions are not medical diagnoses.
+
+### Setup
+
+1. Clone the repository and fetch the Model 3 checkpoint (stored with Git LFS):
+   ```
+   git lfs pull
+   ```
+2. Install the pinned packages (Python 3.13):
+   ```
+   pip install -r requirements.txt
+   ```
+3. Put the two model files that are kept outside the repository in `artifacts/` (git-ignored):
+
+   | Model | File location | Source | SHA-256 |
+   |---|---|---|---|
+   | 1 · HOG-SVM | `artifacts/hog_svm/hog_svm.joblib` | `hog_svm.joblib` from the team's `HAM10000-HOG-SVM-full.zip` (Google Drive, 442 MB) | `c2981a71e449c85be5c79e5c1d0377e9d7073e3bfb12c88e7f530538d8f7ac83` |
+   | 2 · ResNet18 | `artifacts/model2/model2_resnet18_best.pt` | [Kaggle dataset](https://www.kaggle.com/datasets/rezuanachowdhury/model2-resnet18-checkpoint) | `77c6073a6986f672337267594adf18c40101b38ef2702b5123315c34fd3a19c1` |
+   | 3 · Multimodal ResNet18 | `results/model3/model3_multimodal_best.pt` | this repository (Git LFS) | `99668e9fd538c2bdfbf7bee163a1a72c8bf497db53854d1cb5d0bf82005c9f2c` |
+
+   The app checks each file's SHA-256 before loading it and explains what to do if a file is missing
+   or different. Model 1 must be loaded with scikit-learn 1.6.1, the version that saved it.
+
+### Run
+
+```
+streamlit run app.py
+```
+
+### Tests
+
+```
+python -m tests.test_app_inference
+```
+
+The tests check that the app preprocesses images and patient details exactly like evaluation did, that
+invalid uploads and wrong model files are rejected, and that all three real models predict (with
+Grad-CAM for Models 2 and 3) through the actual page. Tests that need a missing model file report SKIP.
