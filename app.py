@@ -39,7 +39,99 @@ DISCLAIMER = ("This is an academic machine-learning project (CSE 466). Its predi
               "diagnoses**. For any concern about a skin lesion, please consult a qualified healthcare "
               "professional.")
 
-st.set_page_config(page_title="HAM10000 skin lesion classifier", layout="wide")
+st.set_page_config(page_title="DermaScope", layout="wide")
+
+st.markdown(
+    """
+    <style>
+    .block-container {
+        padding-top: 2.5rem;
+        padding-bottom: 2.25rem;
+    }
+    h1, h2, h3 {
+        color: #3B2F28;
+    }
+    [data-testid="stCaptionContainer"] {
+        color: #3B2F28;
+    }
+    [data-testid="stVerticalBlockBorderWrapper"] {
+        background-color: #FBF7F1;
+        border-color: #E3D6C3;
+    }
+    div[data-testid="stRadio"] label:has(input:checked) {
+        background-color: #FBF7F1;
+        border-radius: 0.5rem;
+        box-shadow: inset 3px 0 0 #8A4B2E;
+    }
+    div.stButton > button[kind="primary"] {
+        background-color: #8A4B2E;
+        border-color: #8A4B2E;
+    }
+    div.stButton > button[kind="primary"]:hover {
+        background-color: #8A4B2E;
+        border-color: #8A4B2E;
+    }
+    .dermascope-brand {
+        display: flex;
+        align-items: center;
+        gap: 0.85rem;
+        margin-bottom: 1.1rem;
+    }
+    .dermascope-mark {
+        flex: 0 0 auto;
+    }
+    .dermascope-brand-name {
+        color: #3B2F28;
+        font-size: 1.8rem;
+        font-weight: 700;
+        letter-spacing: -0.02em;
+        line-height: 1.15;
+    }
+    .dermascope-tagline {
+        margin: 0.2rem 0 0.35rem;
+        color: #3B2F28;
+        font-size: 0.9rem;
+    }
+    .dermascope-label {
+        display: inline-block;
+        padding: 0.18rem 0.55rem;
+        border: 1px solid #E3D6C3;
+        border-radius: 999px;
+        background: #FBF7F1;
+        color: #3B2F28;
+        font-size: 0.72rem;
+        font-weight: 600;
+        letter-spacing: 0.03em;
+        text-transform: uppercase;
+    }
+    .dermascope-description {
+        color: #3B2F28;
+        margin-top: -0.5rem;
+    }
+    .result-label {
+        color: #3B2F28;
+        font-size: 0.75rem;
+        font-weight: 650;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+    }
+    .category-pill {
+        display: inline-block;
+        padding: 0.3rem 0.55rem;
+        border-radius: 0.4rem;
+        background: #8A4B2E;
+        color: #FBF7F1;
+        font-size: 0.82rem;
+        font-weight: 600;
+    }
+    .category-pill--precancerous {
+        background: #FBF7F1;
+        color: #3B2F28;
+    }
+    </style>
+    """,
+    unsafe_allow_html=True,
+)
 
 
 # ---------------------------------------------------------------- cached loading (once per session)
@@ -70,10 +162,29 @@ def test_scores(path):
 config = get_config()
 names = config["class_names"]
 
-st.title("Check a skin lesion image")
-st.caption("HAM10000 · CSE 466 · For education only")
-st.write("Upload a dermatoscopic image, choose one of our three trained models, and see which of the "
-         "seven lesion types it predicts and why.")
+st.markdown(
+    """
+    <div class="dermascope-brand">
+        <svg class="dermascope-mark" width="38" height="38" viewBox="0 0 40 40"
+             role="img" aria-label="Dermatoscope mark">
+            <circle cx="17" cy="17" r="10.5" fill="#FBF7F1" stroke="#3B2F28" stroke-width="2.4" />
+            <path d="M24.5 24.5 34 34" fill="none" stroke="#8A4B2E" stroke-width="3.2" stroke-linecap="round" />
+            <circle cx="17" cy="17" r="3.2" fill="#E3D6C3" />
+        </svg>
+        <div>
+            <div class="dermascope-brand-name">DermaScope</div>
+            <p class="dermascope-tagline">AI-assisted skin lesion classification.</p>
+            <span class="dermascope-label">Research prototype</span>
+        </div>
+    </div>
+    """,
+    unsafe_allow_html=True,
+)
+st.title("Understand skin lesions through AI.")
+st.markdown(
+    '<p class="dermascope-description">Explore image-based and multimodal deep learning for seven skin lesion categories.</p>',
+    unsafe_allow_html=True,
+)
 
 left, right = st.columns([5, 7], gap="large")
 
@@ -150,15 +261,25 @@ with right:
     else:
         code = result.predicted
         with st.container(border=True):
-            st.caption(f"MOST LIKELY · {MODELS[model_key]['label']}")
-            st.header(f"{names[code]} ({code})")
+            st.markdown(f'<div class="result-label">Predicted lesion · {MODELS[model_key]["label"]}</div>',
+                        unsafe_allow_html=True)
+            details = st.columns([2, 1, 2, 2])
+            details[0].markdown("**Lesion name**")
+            details[0].header(f"{names[code]} ({code})")
+            details[1].markdown("**Class code**")
+            details[1].subheader(code)
+            details[2].markdown("**Lesion category**")
             if code in MALIGNANT_OR_PRECANCEROUS:
-                st.markdown(":red-background[Malignant or pre-cancerous lesion type]")
+                details[2].markdown('<span class="category-pill category-pill--precancerous">Malignant or pre-cancerous</span>',
+                                    unsafe_allow_html=True)
             else:
-                st.markdown(":green-background[Benign lesion type]")
+                details[2].markdown('<span class="category-pill">Benign</span>', unsafe_allow_html=True)
+            details[3].markdown("**Confidence**" if result.score_kind == "probability" else "**Score type**")
             if result.score_kind == "probability":
                 confidence = result.scores[code]
-                st.progress(confidence, text=f"Model confidence: {confidence:.1%}")
+                details[3].subheader(f"{confidence:.1%}")
+            else:
+                details[3].markdown("Not a probability")
             for note in result.notes:
                 st.caption(note)
 
@@ -169,16 +290,21 @@ with right:
                 image_col.image(result.image, caption="Image as the model saw it (224×224)", width="stretch")
                 cam_col.image(result.overlay, caption="Grad-CAM: red = most influence on this prediction",
                               width="stretch")
-                if model_key == "multimodal":
-                    st.caption("Grad-CAM explains the image part of the decision only, not the effect of "
-                               "age, sex or body location.")
+                st.caption("Grad-CAM highlights image regions that contributed to this prediction. It does not visualize the contribution of patient metadata.")
 
         with st.container(border=True):
-            st.subheader("All seven lesion types")
+            score_label = "Output probabilities" if result.score_kind == "probability" else "SVM decision scores"
+            st.subheader(score_label)
             table = pd.DataFrame({"Code": list(result.scores),
                                   "Lesion type": [names[c] for c in result.scores],
                                   "Score": list(result.scores.values())})
             table = table.sort_values("Score", ascending=False)
+            table["Class"] = table.apply(
+                lambda row: f"{row['Lesion type']} ({row['Code']})" + (" · predicted" if row["Code"] == code else ""),
+                axis=1,
+            )
+            st.caption("The predicted class is marked in the chart.")
+            st.bar_chart(table.set_index("Class")[["Score"]], horizontal=True, height=300)
             if result.score_kind == "probability":
                 column = st.column_config.ProgressColumn("Probability", format="percent",
                                                          min_value=0.0, max_value=1.0)
@@ -187,9 +313,16 @@ with right:
             st.dataframe(table, hide_index=True, width="stretch", column_config={"Score": column})
 
         scores = test_scores(MODELS[model_key]["metrics"])
-        if scores:
-            st.caption(f"This model on the held-out test set: macro F1 {scores[0]:.3f}, "
-                       f"balanced accuracy {scores[1]:.3f}.")
+        with st.container(border=True):
+            st.subheader("Model performance")
+            if scores is None:
+                st.caption("Held-out test metrics are unavailable for this model.")
+            else:
+                metric_cols = st.columns(2)
+                metric_cols[0].metric("Macro F1", f"{scores[0]:.3f}")
+                metric_cols[1].metric("Balanced accuracy", f"{scores[1]:.3f}")
+                st.caption("These metrics are calculated on the held-out test dataset. They describe the model's overall performance across test samples, not the prediction for the uploaded image.")
 
 st.divider()
+st.caption("HAM10000  CSE 466  Educational use only")
 st.info(DISCLAIMER)
