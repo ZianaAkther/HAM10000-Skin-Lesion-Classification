@@ -55,27 +55,6 @@ The work develops and compares a handcrafted-feature baseline, an image-only dee
 - Load saved model artifacts at application startup and inference time; the app does not train models.
 - Verify model artifact hashes before loading, so the app checks that supplied files match the evaluated model versions.
 
-## Repository structure
-
-```text
-.
-├── app.py
-├── app_utils/                 # Application inference helpers
-├── configs/                   # Saved preprocessing configuration
-├── data_pipeline/             # Dataset, metadata, image, and split handling
-├── docs/screenshots/          # Streamlit application screenshots
-├── explain/                   # Grad-CAM implementation
-├── models/                    # HOG-SVM and ResNet18 model definitions
-├── results/
-│   ├── model1/test/            # Model 1 test metrics
-│   ├── model2/                 # Model 2 metrics and run outputs
-│   └── model3/test/            # Model 3 test metrics and predictions
-├── scripts/                   # Training, evaluation, and visualization entry points
-├── tests/                     # Project and application tests
-├── requirements.txt           # Exact Python package pins
-└── SPLIT_PROTOCOL.md          # Official lesion-separated split protocol
-```
-
 ## Dataset and classification categories
 
 The models use the **HAM10000** dataset (Human Against Machine with 10,000 training images), containing 10,015 dermoscopic image records across seven diagnostic categories. The metadata source and split specification are documented in [SPLIT_PROTOCOL.md](SPLIT_PROTOCOL.md), which cites the [Kaggle HAM10000 dataset, version 2](https://www.kaggle.com/datasets/kmader/skin-cancer-mnist-ham10000/versions/2).
