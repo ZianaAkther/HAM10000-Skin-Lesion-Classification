@@ -52,7 +52,7 @@ The work develops and compares a handcrafted-feature baseline, an image-only dee
 - Interpret scores according to model type: CNN outputs are probabilities; HOG-SVM decision scores are not probabilities.
 - View Grad-CAM overlays for the two ResNet18 models.
 - Enter age, sex, and body location when using the multimodal model.
-- Load saved model artifacts at application startup and inference time; the app does not train models.
+- Load each saved model artifact on demand, the first time that model is used, and cache it for later predictions; the app does not train models.
 - Verify model artifact hashes before loading, so the app checks that supplied files match the evaluated model versions.
 
 ## Dataset and classification categories
@@ -89,7 +89,7 @@ Rows are grouped by lesion ID so every image of a lesion belongs to only one spl
 
 Metadata preprocessing uses a saved configuration fitted on the training split. Numeric age values are parsed; invalid, missing, zero, and infinite values are treated as missing, filled using the training median, and accompanied by a missing-age indicator. Age is standardized with the training mean and standard deviation. Sex and localization are encoded as one-hot features; missing, invalid, and unseen categories map to `unknown`. No diagnostic label metadata is used as a model input.
 
-Class imbalance is addressed with class weights in the HOG-SVM and both ResNet18 training pipelines. The image-only CNN pipeline converts images to RGB, resizes them to 224 × 224, and applies ImageNet normalization. The HOG-SVM pipeline converts images to grayscale, resizes them to 128 × 128, and extracts histogram of oriented gradients features.
+Class imbalance is addressed with class weights in the HOG-SVM and both ResNet18 training pipelines. The image-only CNN pipeline converts images to RGB, resizes them to 224 × 224, and applies ImageNet normalization. During training only, both ResNet18 models also apply data augmentation: a random horizontal flip (probability 0.5) and a random rotation of up to 15 degrees. Validation, test, and app images are not augmented. The HOG-SVM pipeline converts images to grayscale, resizes them to 128 × 128, and extracts histogram of oriented gradients features.
 
 ## Models developed
 
@@ -191,15 +191,23 @@ streamlit run app.py
 
 The app opens in a browser. Choose a model, upload a dermoscopic image, and select **Analyze image**. Model 3 also provides metadata inputs. If an artifact is missing or its hash differs, the app reports the issue and the expected source. The raw HAM10000 image dataset is not needed to run the app.
 
-### Run the application tests
+### Run the tests
 
-From the repository root, run:
+From the repository root, run the full test suite:
+
+```bash
+python -m pytest tests
+```
+
+This runs every test file in `tests/`, covering the split generation, image and metadata preprocessing, datasets, the three model architectures, the training engine, Grad-CAM, the saved Model 2 checkpoint and results, and the Streamlit app.
+
+To run only the application tests:
 
 ```bash
 python -m tests.test_app_inference
 ```
 
-The tests check that image and metadata preprocessing matches the training/evaluation pipeline, reject invalid uploads and patient details, verify temporary upload cleanup and reject missing, mismatched, or Git LFS pointer model files. When the corresponding saved artifacts are available, they also check real inference for all three models, CNN score and Grad-CAM outputs, and an end-to-end Streamlit page flow. Tests requiring an artifact that is absent are reported as skipped.
+The application tests check that image and metadata preprocessing matches the training/evaluation pipeline, reject invalid uploads and patient details, verify temporary upload cleanup and reject missing, mismatched, or Git LFS pointer model files. When the corresponding saved artifacts are available, they also check real inference for all three models, CNN score and Grad-CAM outputs, and an end-to-end Streamlit page flow. Tests requiring an artifact that is absent are reported as skipped.
 
 ## Acknowledgements and references
 
